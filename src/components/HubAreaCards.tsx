@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { MONITORING_COUNTRIES_COVERED } from '../services/monitoring'
 import { formatNumber } from '../lib/format'
+// Field photography from the Hub's own hero library, sized for a ~300 px card.
+import countryEvidencePhoto from '../assets/heroes/drc-banana-motorbike-road-2023-640.webp'
 
 /**
  * The live figures behind the four pathways. Everything except `surveys` is
@@ -36,7 +38,7 @@ const sectionAreas: HubArea[] = [
         ? `${countriesWithEvidence} countries, ${formatNumber(publicResources)} products: monitoring, assessments and published evidence.`
         : 'Start with a country and find its monitoring, assessments and published evidence.',
     destination: '/countries',
-    imageUrl: 'https://hqfao.maps.arcgis.com/sharing/rest/content/items/9103febede744492ae43ebae1c5e3826/data',
+    imageUrl: countryEvidencePhoto,
   },
   {
     id: 'monitoring', eyebrow: 'Household surveys', title: 'Household monitoring',
