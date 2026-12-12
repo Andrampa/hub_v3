@@ -5,6 +5,23 @@ const DWELL_TIME_MS = 4500
 /** How far the visitor must scroll, in viewport heights, before the popup shows. */
 const SCROLL_TRIGGER_VIEWPORTS = 0.35
 const STORAGE_PREFIX = 'diem-hub-promotion-dismissed'
+/**
+ * Phones, upright or sideways. On a small screen the popup covers most of the
+ * page the visitor is reading, so it is not offered there at all.
+ */
+const SMALL_SCREEN_QUERY = '(max-width: 767px), (max-height: 500px)'
+
+function useSmallScreen() {
+  const [small, setSmall] = useState(() => window.matchMedia(SMALL_SCREEN_QUERY).matches)
+  useEffect(() => {
+    const query = window.matchMedia(SMALL_SCREEN_QUERY)
+    const update = () => setSmall(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+  return small
+}
 
 function storageKey(campaign: HubCampaign, channel: PromotionChannel) {
   return `${STORAGE_PREFIX}:${channel}:${campaign.id}`
@@ -39,6 +56,7 @@ export function EditorialPopup({
   const [dwellComplete, setDwellComplete] = useState(false)
   const [scrollComplete, setScrollComplete] = useState(false)
   const [dismissed, setDismissed] = useState(() => campaign ? wasDismissed(campaign, channel) : true)
+  const smallScreen = useSmallScreen()
 
   useEffect(() => {
     setDismissed(campaign ? wasDismissed(campaign, channel) : true)
@@ -47,16 +65,16 @@ export function EditorialPopup({
   }, [campaign, channel])
 
   useEffect(() => {
-    if (!campaign || dismissed) return
+    if (!campaign || dismissed || smallScreen) return
     const timer = window.setTimeout(() => setDwellComplete(true), DWELL_TIME_MS)
     return () => window.clearTimeout(timer)
-  }, [campaign, dismissed])
+  }, [campaign, dismissed, smallScreen])
 
   // A short scroll is enough to show the visitor is reading rather than
   // bouncing. Tying the popup to a section further down meant most visitors
   // reached the bottom of the page before it appeared, or never saw it.
   useEffect(() => {
-    if (!campaign || dismissed) return
+    if (!campaign || dismissed || smallScreen) return
     const check = () => {
       if (window.scrollY >= window.innerHeight * SCROLL_TRIGGER_VIEWPORTS) {
         setScrollComplete(true)
@@ -66,9 +84,9 @@ export function EditorialPopup({
     check()
     window.addEventListener('scroll', check, { passive: true })
     return () => window.removeEventListener('scroll', check)
-  }, [campaign, dismissed])
+  }, [campaign, dismissed, smallScreen])
 
-  const visible = Boolean(campaign && !dismissed && dwellComplete && scrollComplete)
+  const visible = Boolean(campaign && !dismissed && !smallScreen && dwellComplete && scrollComplete)
   const close = useCallback(() => {
     if (campaign) rememberDismissal(campaign, channel)
     setDismissed(true)

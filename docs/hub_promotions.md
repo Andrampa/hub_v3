@@ -33,6 +33,11 @@ The popup appears only after:
 
 It then fades in over 1.4 seconds with a short upward rise.
 
+The popup is for desktop and tablet only. It is never shown on a screen
+narrower than 768 px or shorter than 501 px (phones upright or sideways;
+`SMALL_SCREEN_QUERY` in `EditorialPopup.tsx`), because there it covers most of
+the page being read.
+
 Dismissal is stored by publication channel and stable campaign ID. The default
 is three days; editors can change `dismiss_days`. Existing dismissal timestamps
 use the current duration, so this also shortens earlier default dismissals.
