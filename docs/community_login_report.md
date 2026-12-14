@@ -1,7 +1,8 @@
 # DIEM Community last-login report
 
 `scripts/report_community_logins.py` is an internal, read-only report inspired
-by `C:\git\AGOL_mgmt\scripts\AGOL_delete_inactive_users.py`. It contains no
+by the retired `C:\git\AGOL_mgmt\scripts\AGOL_delete_inactive_users.py`
+(account deletion now: `docs/community_cleanup.md`). It contains no
 account deletion or modification operation. It prompts for a Community username
 and masked password; neither the password nor a token is written to report files.
 

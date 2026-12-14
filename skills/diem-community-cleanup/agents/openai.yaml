@@ -1,0 +1,4 @@
+interface:
+  display_name: "DIEM Community cleanup"
+  short_description: "Archive subscribers, then delete approved inactive Community accounts"
+  default_prompt: "Use $diem-community-cleanup to plan a cleanup of accounts inactive for 24 months and never-signed-in accounts older than 6 months."

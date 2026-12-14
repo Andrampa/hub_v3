@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-14 - Community subscriber register and inactive-account cleanup
+
+- New `diem-community-cleanup` skill with `scripts/community_register.py` and
+  `scripts/community_cleanup.py`: every Community account ever observed is kept
+  in a private register on OneDrive (never Git) before any deletion. `plan`
+  writes `review.xlsx` (with `owns` and `fao_email` flags); after the
+  operator's yes, `apply` deletes the hash-checked list in batches of up to 200,
+  each next batch confirmed by the operator. Content and groups of deleted
+  owners are deleted permanently.
+- First cleanup (31 / 12 months): 724 accounts deleted, Community 2,654 -> 1,930.
+- Historical user lists from `AGOL_mgmt` imported (2,706 accounts, 72 recorded
+  deletions). The old deletion scripts there are retired.
+- `scan` reports how many accounts each pair of thresholds would remove; every
+  scan, plan, deletion intent and result is logged (counts only) in
+  `diem-survey-operations/community_cleanup/events.jsonl`. The community
+  management notebook is unchanged. Authority: docs/community_cleanup.md.
+
 ## 2026-11-25 - Per-page link previews
 
 - Links pasted into Teams, Outlook, Slack or LinkedIn now preview the page they

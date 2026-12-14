@@ -135,5 +135,5 @@ Default scope is the entire Community organization. Only use `--legacy-group`
 requested. Label group scope explicitly; groups can include external members.
 
 This skill never deletes, disables, reassigns or changes accounts. Account
-deletion is a separate task; an old last-login date alone is not a deletion
+deletion belongs to the `diem-community-cleanup` skill; an old last-login date alone is not a deletion
 recommendation. Do not copy personal report data into the skill or a public repo.
