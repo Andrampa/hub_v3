@@ -616,9 +616,9 @@ export function MicrodataPackagePicker({ grantDiscovery, grantPending, grantChec
                 <div><dt>Source tables</dt><dd>{formatNumber(sourceTables)}</dd></div>
                 <div><dt>Data files</dt><dd>{formatNumber(outputFiles)} CSV{outputFiles === 1 ? '' : 's'} ({values === 'codes' ? 'coded values' : values === 'labels' ? 'labels' : 'coded and labelled'})</dd></div>
                 <div><dt>Layout</dt><dd>{layout === 'combined-by-generation' ? `Combined by questionnaire version: one folder per version${selectedGenerations.length > 1 ? ` (${selectedGenerations.map((generation) => GENERATIONS[generation].label).join(', ')})` : ''}, combined within each download part` : 'One folder per survey'}</dd></div>
-                <div><dt>Documentation</dt><dd>Field descriptions and codebook links for {selectedGenerations.map((generation) => GENERATIONS[generation].label).join(' and ')}{selectedGenerations.includes('v3') ? `; ${GENERATIONS.v3.label} documents are not yet published` : ''}</dd></div>
+                <div><dt>Documentation</dt><dd>{testMode ? 'Test data: no field descriptions or codebook links; contact the DIEM team for the early V3 test survey\'s field definitions' : `Field descriptions and codebook links for ${selectedGenerations.map((generation) => GENERATIONS[generation].label).join(' and ')}`}</dd></div>
               </dl>
-              <MicrodataDocumentation versions={selectedGenerations} />
+              <MicrodataDocumentation versions={selectedGenerations} testData={testMode} />
               {/* The check starts by itself when this step opens. The buttons
                   are for stopping it, or for trying again after it failed or
                   was stopped; a failure never restarts it on its own. */}

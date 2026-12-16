@@ -184,7 +184,7 @@ not been done yet.
   fallback. Multiple ZIPs require separate clicks. A retention-limit stop names
   every survey not included in the completed parts for a new selection.
 - Aggregated data (workspace): chosen by survey, with its generation resolved automatically. Multi-survey packages offer separate survey folders or combined CSVs per compatible source and generation. The review counts output files for the selected layout while separately limiting source slices and records.
-- Documentation: field descriptions, codebooks and SDMX metadata per generation, each declaring an `audience` so aggregated packages link only aggregated documentation.
+- Documentation: field descriptions, codebooks and SDMX metadata per generation, each declaring an `audience` so aggregated packages link only aggregated documentation. V3 field descriptions (`b5433489f8464f5daa17edbf2bb37b6f`) and codebook (`309293fc579c4dc3b05493b7d2cfd9d3`) link to their Hub catalogue pages. Test data, which is the early V3 test deployment (`e3`, COD round 12), links no documentation (`documentationForData`).
 - Boundaries: current and historical ADM1/ADM2 operational references, under the workspace's Boundaries and documentation panel.
 - Tools: no longer listed in the workspace or the guide. Package `documentation_and_metadata.txt` still names the labelling and API repositories (`ANALYSIS_TOOLS`).
 - Citations: English, French and Spanish citation text plus both licences, in `/data/guide`.

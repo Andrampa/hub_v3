@@ -6,7 +6,7 @@ import {
   deepLinkFields, fetchDatasetDefinition, fetchGrantDatasetDefinition,
   csvCell, CSV_TEXT_NEUTRALISATION, usableFields, type DatasetDefinition,
 } from './dataExplorer'
-import { DOCUMENTATION_RESOURCES, GENERATIONS, resourceLink, type ProtectedRequester } from './protectedData'
+import { DOCUMENTATION_RESOURCES, GENERATIONS, TEST_DATA_DOCUMENTATION_NOTE, documentationForData, resourceLink, type ProtectedRequester } from './protectedData'
 import { compressInWorker, type BundleProgress } from './surveyBundle'
 import { isWithheld, visibilityClause, withVisibility } from './visibility'
 import type { MicrodataComponent, MicrodataSurvey, MicrodataSurveyComponent } from './microdataSurveyAccess'
@@ -206,13 +206,13 @@ function validateResolvedSource(survey: MicrodataSurvey, component: MicrodataSur
 
 function documentationText(survey: MicrodataSurvey, included: MicrodataComponent[]) {
   return generationDocumentationText(survey.generation,
-    [`Household microdata documentation — ${survey.countryName}, round ${survey.round}`], included)
+    [`Household microdata documentation — ${survey.countryName}, round ${survey.round}`], included, survey.testData)
 }
 
-function generationDocumentationText(generationId: MicrodataSurvey['generation'], heading: string[], included: MicrodataComponent[]) {
+function generationDocumentationText(generationId: MicrodataSurvey['generation'], heading: string[], included: MicrodataComponent[], testData: boolean) {
   const generation = GENERATIONS[generationId]
-  const documents = DOCUMENTATION_RESOURCES.filter((resource) => (
-    resource.version === generationId && (resource.audience === 'microdata' || resource.audience === 'both')
+  const documents = documentationForData(generationId, testData).filter((resource) => (
+    resource.audience === 'microdata' || resource.audience === 'both'
   ))
   const lines = [
     ...heading,
@@ -223,6 +223,8 @@ function generationDocumentationText(generationId: MicrodataSurvey['generation']
   ]
   if (documents.length) {
     lines.push(...documents.map((resource) => `- ${resource.fallbackTitle}: ${resourceLink(resource)}`))
+  } else if (testData) {
+    lines.push(...TEST_DATA_DOCUMENTATION_NOTE)
   } else {
     lines.push(`No field descriptions or codebook have been published for ${generation.label} yet.`,
       'Do not use an earlier generation\'s codebook in their place.')
@@ -516,7 +518,7 @@ function combineByGeneration(files: Record<string, Uint8Array>, manifest: Packag
     output[`${folder}/documentation_and_metadata.txt`] = encode(generationDocumentationText(generation, [
       `Household microdata documentation — ${GENERATIONS[generation].label} surveys combined`,
       `Surveys: ${surveys.map((survey) => `${survey.country} round ${survey.round}`).join('; ')}`,
-    ], included))
+    ], included, Boolean(prefix)))
     // Surveys read from the same table carry identical mappings, so each distinct
     // body is kept once. Bodies are compared whole: a label may hold a quoted line break.
     let header = ''

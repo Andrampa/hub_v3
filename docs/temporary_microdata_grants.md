@@ -305,9 +305,10 @@ One bundle per `(grantId, questionnaireVersion)`.
 - **V3** pairs `core` and `optional`, which join on `adm0_iso3 + round + survey_id`.
 
 Each bundle carries its own version's documentation from
-`DOCUMENTATION_RESOURCES`. V3 documentation is not yet published, so a V3 bundle
-renders an explicit "not yet published" state. V1/V2 documentation is never
-substituted for it.
+`DOCUMENTATION_RESOURCES`; V3 has field descriptions and a codebook since
+2026-12-16. V1/V2 documentation is never substituted for another generation's.
+Early V3 test copies (`questionnaireVersion` `e3`, COD round 12) are not read
+as V3 grants, and test-data packages link no V3 documentation.
 
 ## Export policy
 

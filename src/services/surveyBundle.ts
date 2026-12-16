@@ -10,9 +10,10 @@ import {
 import { formatNumber } from '../lib/format'
 import {
   ANALYSIS_TOOLS,
-  DOCUMENTATION_RESOURCES,
   GENERATIONS,
   REFERENCE_RESOURCES,
+  TEST_DATA_DOCUMENTATION_NOTE,
+  documentationForData,
   resourceLink,
   type ProtectedRequester,
 } from './protectedData'
@@ -272,14 +273,13 @@ function ensureLive(signal?: AbortSignal) {
  * cannot read, and some need a signed-in session to open. This replaces the
  * per-file field lists, which repeated the raw layer schema without explaining it.
  */
-function documentationForGeneration(generationId: AvailableSurvey['generation'], title: string, themes: SurveyThemeSource[]) {
+function documentationForGeneration(generationId: AvailableSurvey['generation'], title: string, themes: SurveyThemeSource[], testData: boolean) {
   const generation = GENERATIONS[generationId]
   // Aggregated documentation only, and fail closed: a document nobody has
   // labelled is left out rather than risk pointing at a microdata codebook for
-  // fields this package does not contain.
-  const documents = DOCUMENTATION_RESOURCES.filter((resource) => (
-    resource.version === generationId
-    && (resource.audience === 'aggregate' || resource.audience === 'both')
+  // fields this package does not contain. Test data gets none (see documentationForData).
+  const documents = documentationForData(generationId, testData).filter((resource) => (
+    resource.audience === 'aggregate' || resource.audience === 'both'
   ))
   const lines = [
     title,
@@ -303,6 +303,8 @@ function documentationForGeneration(generationId: AvailableSurvey['generation'],
       '',
       ...documents.map((resource) => `- ${resource.fallbackTitle}: ${resourceLink(resource)}`),
     )
+  } else if (testData) {
+    lines.push(...TEST_DATA_DOCUMENTATION_NOTE)
   } else {
     lines.push(
       `No field descriptions or codebook have been published for ${generation.label} yet.`,
@@ -341,6 +343,7 @@ export function documentationText(survey: AvailableSurvey, themes: SurveyThemeSo
     survey.generation,
     `Documentation and metadata - ${survey.countryName} (${survey.adm0Iso3}), Round ${survey.round}`,
     themes,
+    survey.testData,
   )
 }
 
@@ -349,6 +352,7 @@ function combinedDocumentationText(generationId: AvailableSurvey['generation'], 
     generationId,
     `Documentation and metadata - ${GENERATIONS[generationId].label} combined survey data`,
     Array.from(new Map(themes.map((theme) => [bundleSourceKey(theme), theme])).values()),
+    themes.some((theme) => theme.testData),
   )
 }
 
