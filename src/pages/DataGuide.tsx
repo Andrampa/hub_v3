@@ -197,7 +197,7 @@ export default function DataGuide() {
 
             <section id="documentation">
               <h2>Documentation and metadata</h2>
-              <p><strong>{reference.label} documentation is still being produced.</strong> The field descriptions, codebook and detailed metadata are written alongside the questionnaire itself and are published with the first {reference.label} survey. Older-generation documentation describes a different field set and different codes, so use it for orientation only, never to interpret {reference.label} values.</p>
+              <p><strong>{reference.label} field descriptions and codebook are published</strong> and describe released {reference.label} surveys, core and optional tables; the early {reference.label} test data has none. Older-generation documentation describes a different field set and different codes, so use it for orientation only, never to interpret {reference.label} values.</p>
               <p>Each generation carries its own documentation set. Every downloaded package links the set for its surveys' generation, and the full list is under <em>Boundaries and documentation</em> in the workspace:</p>
               <ul className="guide-list">
                 <li><strong>Field descriptions</strong> explaining the content of every field, for microdata and for aggregated data.</li>

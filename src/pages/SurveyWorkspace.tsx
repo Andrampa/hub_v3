@@ -1510,7 +1510,7 @@ export default function SurveyWorkspace() {
                 ))}
               </ul>
               <p className="technical-resources-note">
-                {GENERATIONS.v3.label} field descriptions and codebook are not published yet; they are released with the first {GENERATIONS.v3.label} survey. Do not use an earlier generation's documentation in their place.
+                {GENERATIONS.v3.label} field descriptions and codebook describe released {GENERATIONS.v3.label} surveys; the early {GENERATIONS.v3.label} test data has no published documentation. Do not use an earlier generation's documentation in place of a generation's own.
               </p>
 
               <p className="technical-resources-note">
