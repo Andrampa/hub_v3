@@ -205,6 +205,22 @@ describe('grant metadata', () => {
     expect(parseGrantMetadata({ ...V3_CORE_ITEM, tags: ['something else'] })).toBeNull()
   })
 
+  it('never reads an early V3 test (e3, COD round 12) copy as V3, so it gets no V3 documentation', () => {
+    const e3 = {
+      ...V3_CORE_ITEM,
+      title: 'diem_microdata_access_request_2026_001_e3_core',
+      properties: {
+        diemRestrictedMicrodata: {
+          ...(V3_CORE_ITEM.properties as { diemRestrictedMicrodata: Record<string, unknown> }).diemRestrictedMicrodata,
+          questionnaireVersion: 'e3',
+          surveyScope: [{ adm0_iso3: 'COD', round: 12 }],
+        },
+      },
+    }
+    // The managed version wins over the 'DIEM V3' tag the copy still carries.
+    expect(parseGrantMetadata(e3)).toBeNull()
+  })
+
   it('rejects a schema version this Hub does not know how to read', () => {
     const future = {
       ...V3_CORE_ITEM,
@@ -302,10 +318,11 @@ describe('bundle construction', () => {
     expect(bundles).toHaveLength(2)
     const v3 = bundles.find((bundle) => bundle.questionnaireVersion === 'v3')
     expect(v3?.views).toHaveLength(2)
-    // V1/V2 documentation is already published; V3 is not, so its bundle must
-    // render the explicit missing-documentation state rather than borrow V2's.
-    expect(v3?.documentation).toHaveLength(0)
-    expect(bundles.find((bundle) => bundle.questionnaireVersion === 'v2')?.documentation.length).toBeGreaterThan(0)
+    // Each generation carries only its own documentation, never another's.
+    expect(v3?.documentation.map((resource) => resource.id)).toEqual(['b5433489f8464f5daa17edbf2bb37b6f', '309293fc579c4dc3b05493b7d2cfd9d3'])
+    const v2 = bundles.find((bundle) => bundle.questionnaireVersion === 'v2')
+    expect(v2?.documentation.length).toBeGreaterThan(0)
+    expect(v2?.documentation.some((resource) => resource.version !== 'v2')).toBe(false)
   })
 
   it('offers bulk export only when every view in the bundle carries it', () => {

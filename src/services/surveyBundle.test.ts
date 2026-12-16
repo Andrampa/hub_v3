@@ -225,9 +225,9 @@ describe('survey bundle', () => {
     expect(text).toContain('https://example.test/food-security/FeatureServer/0')
   })
 
-  it('links the generation\'s published documentation, and admits when there is none', async () => {
+  it('links each generation\'s own published documentation', async () => {
     const { captured, zip } = capturingZip()
-    const v3Survey = { ...survey('COD', 12), key: 'v3:COD:12', generation: 'v3' as const }
+    const v3Survey = { ...survey('CMR', 50), key: 'v3:CMR:50', generation: 'v3' as const }
 
     await buildSurveyBundle({
       slices: [
@@ -244,10 +244,33 @@ describe('survey bundle', () => {
     const v2Resources = captured['NGA_R08_v2/documentation_and_metadata.txt']
     expect(v2Resources).toContain('Field descriptions:')
     expect(v2Resources).toContain('04287fcadb994341b0b70d19c8a02035')
-    const v3Resources = captured['COD_R12_v3/documentation_and_metadata.txt']
-    expect(v3Resources).toContain('No field descriptions or codebook have been published for V3 yet')
-    // An earlier generation's codebook must never stand in for the missing one.
+    expect(v2Resources).not.toContain('b5433489f8464f5daa17edbf2bb37b6f')
+    const v3Resources = captured['CMR_R50_v3/documentation_and_metadata.txt']
+    expect(v3Resources).toContain('Field descriptions: https://data-in-emergencies.fao.org/catalog/b5433489f8464f5daa17edbf2bb37b6f')
+    expect(v3Resources).not.toContain('309293fc579c4dc3b05493b7d2cfd9d3') // microdata codebook
+    // An earlier generation's documents must never stand in for V3's.
     expect(v3Resources).not.toContain('04287fcadb994341b0b70d19c8a02035')
+    expect(v3Resources).not.toContain('01595314154948719aca7325d88c782a')
+  })
+
+  it('links no V3 documentation for test data from the early V3 deployment (e3, COD round 12)', async () => {
+    const { captured, zip } = capturingZip()
+    const e3Survey = { ...survey('COD', 12, true), key: 'v3:COD:12', generation: 'v3' as const }
+
+    await buildSurveyBundle({
+      slices: [{ survey: e3Survey, theme: { ...theme('food-security', 'Food security', true), generation: 'v3' } }],
+      requester: requesterFor(),
+      zip,
+      collectionPeriods: NO_PERIODS,
+      budget: PACKAGE_BUDGETS.member,
+      now: NOW,
+    })
+
+    const text = captured['TEST_DATA_COD_R12_v3/documentation_and_metadata.txt']
+    expect(text).toContain('This is test data from the early V3 test deployment.')
+    expect(text).not.toContain('b5433489f8464f5daa17edbf2bb37b6f')
+    expect(text).not.toContain('309293fc579c4dc3b05493b7d2cfd9d3')
+    expect(text).not.toContain('04287fcadb994341b0b70d19c8a02035')
   })
 
   it('refuses a package over its total budget before fetching any rows', async () => {

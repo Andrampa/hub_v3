@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-16 - V3 microdata field descriptions and codebook
+
+- `DOCUMENTATION_RESOURCES` lists the public V3 field descriptions
+  (`b5433489f8464f5daa17edbf2bb37b6f`, aggregated data and microdata) and V3
+  microdata codebook (`309293fc579c4dc3b05493b7d2cfd9d3`), both linked through
+  their Hub `/catalog/` pages.
+- Test data links no documentation: the V3 test sources are the early V3 test
+  deployment (`e3`, COD round 12), which the V3 documents do not describe. Its
+  packages and the picker say so instead. V3 packages show the new links once
+  the V3 sources stop being `preview`.
+
 ## 2026-12-14 - Community subscriber register and inactive-account cleanup
 
 - New `diem-community-cleanup` skill with `scripts/community_register.py` and

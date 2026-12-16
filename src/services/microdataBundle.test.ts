@@ -93,8 +93,31 @@ describe('microdata bundle', () => {
     const manifest = JSON.parse(fixture.read('manifest.json'))
     expect(manifest.files.map((file: { component: string }) => file.component)).toEqual(['mandatory', 'optional'])
     expect(manifest.files.every((file: { path: string }) => file.path.startsWith('TEST_DATA_'))).toBe(true)
-    expect(fixture.read('TEST_DATA_NGA_R08_v3/documentation_and_metadata.txt')).toContain('No field descriptions or codebook have been published for V3 yet.')
-    expect(fixture.read('TEST_DATA_NGA_R08_v3/documentation_and_metadata.txt')).toContain('adm0_iso3 + round + survey_id')
+    const documentation = fixture.read('TEST_DATA_NGA_R08_v3/documentation_and_metadata.txt')
+    // V3 test data is the early test deployment (e3, COD round 12): the published
+    // V3 documents describe released surveys, so they must not be linked here.
+    expect(documentation).toContain('This is test data from the early V3 test deployment.')
+    expect(documentation).not.toContain('b5433489f8464f5daa17edbf2bb37b6f')
+    expect(documentation).not.toContain('309293fc579c4dc3b05493b7d2cfd9d3')
+    expect(documentation).not.toContain('04287fcadb994341b0b70d19c8a02035')
+    expect(documentation).toContain('adm0_iso3 + round + survey_id')
+  })
+
+  it('links the V3 field descriptions and codebook for released V3 microdata', async () => {
+    const fixture = setup()
+    const selected = { ...survey('v3', [component('mandatory'), component('optional')]), testData: false }
+    await buildMicrodataBundle({
+      surveys: [selected], includeV3Optional: true, contributor: true,
+      requester: fixture.requester, budget, zip: fixture.zip,
+      resolve: async (part) => definition(part, selected.generation),
+    })
+    const documentation = fixture.read('NGA_R08_v3/documentation_and_metadata.txt')
+    expect(documentation).toContain('Field descriptions: https://data-in-emergencies.fao.org/catalog/b5433489f8464f5daa17edbf2bb37b6f')
+    expect(documentation).toContain('Microdata codebook: https://data-in-emergencies.fao.org/catalog/309293fc579c4dc3b05493b7d2cfd9d3')
+    expect(documentation).not.toContain('No field descriptions or codebook have been published')
+    // An earlier generation's documents never stand in for V3's.
+    expect(documentation).not.toContain('04287fcadb994341b0b70d19c8a02035')
+    expect(documentation).not.toContain('41fa55934d2f462f86cd381ee8dc1fda')
   })
 
   it('returns no partial archive when rows change after preflight', async () => {

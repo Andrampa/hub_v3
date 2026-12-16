@@ -363,6 +363,26 @@ export const REFERENCE_RESOURCES: ProtectedDataResource[] = [
 
 export const DOCUMENTATION_RESOURCES: ProtectedDataResource[] = [
   {
+    id: 'b5433489f8464f5daa17edbf2bb37b6f',
+    version: 'v3',
+    fallbackTitle: 'Field descriptions',
+    description: 'Variable names, definitions and interpretation guidance for V3 data, covering both the core (mandatory) and the optional tables.',
+    kind: 'metadata',
+    audience: 'both',
+    href: hubUrl('/catalog/b5433489f8464f5daa17edbf2bb37b6f'),
+  },
+  {
+    id: '309293fc579c4dc3b05493b7d2cfd9d3',
+    version: 'v3',
+    fallbackTitle: 'Microdata codebook',
+    description: 'Official coded values and labels used in the V3 household microdata, core and optional tables.',
+    kind: 'metadata',
+    audience: 'microdata',
+    // The Hub catalogue page, not the raw file: it carries the item's
+    // description and licence, and it is the page microdata grant emails link to.
+    href: hubUrl('/catalog/309293fc579c4dc3b05493b7d2cfd9d3'),
+  },
+  {
     id: '04287fcadb994341b0b70d19c8a02035',
     version: 'v2',
     fallbackTitle: 'Field descriptions',
@@ -431,6 +451,23 @@ export function resourcesForGeneration<T extends ProtectedDataResource>(
 ) {
   return resources.filter((resource) => resource.version === generation)
 }
+
+/**
+ * The documents that describe a generation's released data. Test data gets
+ * none: the V3 test sources are the early V3 test deployment (questionnaire
+ * version e3, frozen at COD round 12), which predates the published V3 field
+ * descriptions and codebook, so pointing it at them would mislabel its fields.
+ */
+export function documentationForData(generation: DataGeneration, testData: boolean) {
+  return testData ? [] : resourcesForGeneration(DOCUMENTATION_RESOURCES, generation)
+}
+
+/** Shown instead of documentation links for test data. */
+export const TEST_DATA_DOCUMENTATION_NOTE = [
+  'This is test data from the early V3 test deployment. The published V3 field',
+  'descriptions and codebook describe released V3 surveys, not these tables.',
+  'Contact the DIEM team for the field definitions of the early V3 test survey.',
+]
 
 function isRestricted(error: unknown) {
   const candidate = error as { code?: string | number; message?: string }

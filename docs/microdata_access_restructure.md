@@ -323,11 +323,17 @@ exist, say so rather than pointing at another generation's codebook.
   codebook `41fa55934d2f462f86cd381ee8dc1fda`.
 - V1: archived field descriptions `e256f41d26ae4dc9b5906270a1116d33` and
   codebooks `e59d08ded7c1440587493bf65236cf44`, both `staticLink`.
-- V3: **none published**. `DOCUMENTATION_RESOURCES` holds no V3 entry at all.
-  A V3 package says so in the words already used for aggregates, and because V3
-  is test data, this is a disclosed gap rather than a blocker. It becomes a
-  release prerequisite when the `preview` flag clears: a production V3 package
-  must not be presented as documented when it is not.
+- V3 (published 2026-12-16): field descriptions
+  `b5433489f8464f5daa17edbf2bb37b6f` (`both`, core and optional tables) and
+  microdata codebook `309293fc579c4dc3b05493b7d2cfd9d3` (`microdata`), both
+  linked through their Hub `/catalog/` pages.
+- Test data gets no documentation links (`documentationForData`), in
+  microdata and aggregated packages and in the picker. The V3 test sources are
+  the early V3 test deployment (questionnaire version `e3`, frozen at COD
+  round 12), which predates the published V3 documents; its packages say so
+  and point to the DIEM team. Because every V3 source is still `preview`,
+  V3 packages show the V3 links only once the `preview` flag clears and the
+  resources point at the final release.
 
 Embedding the actual files is out of scope and must not be promised. V1
 documents and the V2 codebook live on other portals; `docs/data_access.md`
@@ -458,5 +464,5 @@ a temporary-grant holder with export enabled, and one with export disabled.
   successful test is not a worst-case bound or low-memory certification; probes
   on low-memory devices are still needed. These probes do not
   establish a maximum for future surveys or a low-memory device guarantee.
-- **V3 documentation does not exist.** Disclosed while V3 is test data; a
-  prerequisite once it is not.
+- **V3 documentation is published (2026-12-16)** but is linked only for
+  released V3 data; test (early `e3`) data keeps the contact note.
