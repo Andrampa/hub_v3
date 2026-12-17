@@ -18,7 +18,7 @@
  * is ever written to storage: a revoked grant must not survive a reload.
  */
 import type { FeatureServiceInfo } from './dataExplorer'
-import { DOCUMENTATION_RESOURCES, MICRODATA_RESOURCES, resourcesForGeneration, type DataGeneration, type ProtectedDataResource, type ProtectedRequester } from './protectedData'
+import { MICRODATA_RESOURCES, V3_RELEASED_MICRODATA_SOURCE_IDS, documentationForData, type DataGeneration, type ProtectedDataResource, type ProtectedRequester } from './protectedData'
 
 /**
  * Grants live in the FAO organization while the user signs in to the Community
@@ -221,6 +221,18 @@ export function parseGrantMetadata(item: GrantArcGISItem): GrantItemMetadata | n
     ...(sourceItemId ? { sourceItemId } : {}), ...(releaseFiltered ? { releaseFiltered: true } : {}) }
 }
 
+/**
+ * Whether a grant copy holds test data, decided by the source it was copied
+ * from (its `diem-microdata-source-<id>` tag). A V3 copy is released data only
+ * when it comes from the final V3 tables; copies of the early V3 test services
+ * (COD round 12), or V3 copies with no recorded source, stay test data.
+ * V1 and V2 copies are always released data.
+ */
+export function isTestGrantView(view: Pick<GrantItemMetadata, 'questionnaireVersion' | 'sourceItemId'>) {
+  return view.questionnaireVersion === 'v3'
+    && !(view.sourceItemId && V3_RELEASED_MICRODATA_SOURCE_IDS.includes(view.sourceItemId))
+}
+
 interface SearchResponse {
   results?: GrantArcGISItem[]
   total?: number
@@ -378,7 +390,7 @@ export function buildGrantBundles(views: ResolvedGrantView[]): GrantBundle[] {
         questionnaireVersion: version,
         surveyScope,
         views: sorted,
-        documentation: resourcesForGeneration(DOCUMENTATION_RESOURCES, version),
+        documentation: documentationForData(version, sorted.some(isTestGrantView)),
         status: 'active' as GrantBundleStatus,
         // Export is a per-grant approval, so a bundle offers it only when every
         // one of its views carries it.

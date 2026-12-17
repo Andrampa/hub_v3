@@ -547,7 +547,9 @@ export function MicrodataPackagePicker({ grantDiscovery, grantPending, grantChec
                   {!visible.length && <p className="survey-empty">No surveys match these filters.</p>}
                 </fieldset>
               </>
-            ) : <p className="survey-empty">{complete ? 'You currently have no access to microdata, or your access has expired.' : 'No household surveys have been confirmed yet.'}</p>}
+            ) : <p className="survey-empty">{!complete ? 'No household surveys have been confirmed yet.'
+              : unmatchedViews.length ? 'Your approved surveys could not be listed here. Open the tables below directly, or use Re-check access.'
+              : 'You currently have no access to microdata, or your access has expired.'}</p>}
             {unmatchedNote}
             <FlowActions
               id="microdata-surveys"

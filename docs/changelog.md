@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-17 - V3 microdata grants listed as released surveys
+
+- A V3 grant copied from the final V3 tables is now a selectable released
+  survey on `/data/surveys?type=microdata`. Before, every V3 grant was treated
+  as test data because the generation's master sources (the early V3 test
+  services) are `preview`, so it only appeared in the "could not be matched"
+  list. Test data is now decided per copy from its source tag
+  (`isTestGrantView`); early V3 test copies stay test data.
+- Grant bundles of early V3 test copies carry no final V3 documentation.
+- With active grants but no confirmed survey, the picker no longer says the
+  access has expired.
+
 ## 2026-12-16 - V3 microdata field descriptions and codebook
 
 - `DOCUMENTATION_RESOURCES` lists the public V3 field descriptions

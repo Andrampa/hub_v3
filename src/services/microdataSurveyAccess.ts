@@ -1,7 +1,7 @@
 import { countryDefinition } from './countries'
 import { deepLinkFields, definitionForGrantView, fetchGrantDatasetDefinition } from './dataExplorer'
 import { fetchValidatedSurveyKeys } from './monitoring'
-import { type GrantBundle, type ResolvedGrantView } from './microdataGrants'
+import { isTestGrantView, type GrantBundle, type ResolvedGrantView } from './microdataGrants'
 import { MICRODATA_RESOURCES, type ProtectedRequester } from './protectedData'
 import { discoverMicrodataMasterSurveys, surveyKey, type AvailableSurvey, type SurveyDiscoveryResult } from './surveyAccess'
 import { isWithheld, visibilityClause, withVisibility } from './visibility'
@@ -82,9 +82,9 @@ export async function confirmGrantSurveyComponents(
   await Promise.all(bundles.map(async (bundle) => {
     options.signal?.throwIfAborted()
     if (bundle.status !== 'active') return
-    const testData = MICRODATA_RESOURCES.some((resource) => (
-      resource.version === bundle.questionnaireVersion && resource.preview
-    ))
+    // Decided by the source each copy was made from, not by the generation:
+    // a V3 grant copied from the final V3 tables is released data.
+    const testData = bundle.views.some(isTestGrantView)
     if (testData && (!options.contributor || !options.includeTestData)) return
     if (!options.contributor && validated === null) {
       for (const view of bundle.views) issues.push({ itemId: view.itemId, reason: 'register-unavailable' })

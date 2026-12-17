@@ -312,14 +312,17 @@ describe('bundle construction', () => {
   it('builds one complete bundle per version when a request spans generations', () => {
     const bundles = buildGrantBundles([
       view({ itemId: 'v2', component: 'legacy', questionnaireVersion: 'v2' }),
-      view({ itemId: 'core-item', component: 'core' }),
-      view({ itemId: 'optional-item', component: 'optional' }),
+      view({ itemId: 'core-item', component: 'core', sourceItemId: '6fbd7061917a4ec68aae31fce4cd46d2' }),
+      view({ itemId: 'optional-item', component: 'optional', sourceItemId: '0daf404084054bc7894effdfcae0ce91' }),
     ])
     expect(bundles).toHaveLength(2)
     const v3 = bundles.find((bundle) => bundle.questionnaireVersion === 'v3')
     expect(v3?.views).toHaveLength(2)
     // Each generation carries only its own documentation, never another's.
     expect(v3?.documentation.map((resource) => resource.id)).toEqual(['b5433489f8464f5daa17edbf2bb37b6f', '309293fc579c4dc3b05493b7d2cfd9d3'])
+    // A copy of the early V3 test services is test data: no final V3 documents.
+    const early = buildGrantBundles([view({ itemId: 'early-core', component: 'core', sourceItemId: 'fd3f8386f8dd40abaa6fdbc033580b65' })])
+    expect(early[0].documentation).toEqual([])
     const v2 = bundles.find((bundle) => bundle.questionnaireVersion === 'v2')
     expect(v2?.documentation.length).toBeGreaterThan(0)
     expect(v2?.documentation.some((resource) => resource.version !== 'v2')).toBe(false)

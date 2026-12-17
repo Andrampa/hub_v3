@@ -215,6 +215,17 @@ export const MICRODATA_RESOURCES: ProtectedDataResource[] = [
   },
 ]
 
+/**
+ * The released V3 household tables (core and optional `_opendata` views of the
+ * final V3 deployment) that temporary grants are copied from since 2026-12-16.
+ * Not listed in MICRODATA_RESOURCES: they are shared with Management only, so
+ * the Hub reaches them through grant copies, never as a master source.
+ */
+export const V3_RELEASED_MICRODATA_SOURCE_IDS = [
+  '6fbd7061917a4ec68aae31fce4cd46d2',
+  '0daf404084054bc7894effdfcae0ce91',
+]
+
 export const AGGREGATE_RESOURCES: ProtectedDataResource[] = [
   {
     id: 'f6b197ea47bd4663aa0ccd10b4d4ea9d',

@@ -310,6 +310,15 @@ Each bundle carries its own version's documentation from
 Early V3 test copies (`questionnaireVersion` `e3`, COD round 12) are not read
 as V3 grants, and test-data packages link no V3 documentation.
 
+Test data or released data is decided per grant copy from its
+`diem-microdata-source-<id>` tag (`isTestGrantView`), not from the generation.
+A V3 copy is released data only when its source is one of the final V3 tables
+(`V3_RELEASED_MICRODATA_SOURCE_IDS`: core `6fbd7061917a4ec68aae31fce4cd46d2`,
+optional `0daf404084054bc7894effdfcae0ce91`). Copies of the early V3 test
+services, and V3 copies with no source tag, stay test data (Contributor test
+mode only). The final V3 tables are shared with Management only, so they are
+not master sources in `MICRODATA_RESOURCES`.
+
 ## Export policy
 
 Bulk export is read from the ArcGIS `Extract` capability on the view — the

@@ -90,6 +90,37 @@ describe('microdata grant survey confirmation', () => {
     expect(mergeMicrodataSurveys(emptyMaster, test.surveys)).toEqual([])
   })
 
+  it('lists a V3 grant copied from the final V3 tables as a released survey, beside its V2 rounds', async () => {
+    const scope = [{ adm0_iso3: 'YEM', round: 32 }]
+    const core = { ...view('core', 'v3'), schemaVersion: 2, surveyScope: scope, sourceItemId: '6fbd7061917a4ec68aae31fce4cd46d2' }
+    const optional = { ...view('optional', 'v3'), schemaVersion: 2, surveyScope: scope, sourceItemId: '0daf404084054bc7894effdfcae0ce91' }
+    const legacy = { ...view('legacy', 'v2'), schemaVersion: 2, surveyScope: [{ adm0_iso3: 'YEM', round: 31 }] }
+    const v3Bundle = { ...bundle(core), views: [core, optional], surveyScope: scope, joinKeys: ['adm0_iso3', 'round', 'survey_id'] }
+    const query = vi.fn().mockResolvedValue({ features: [{ attributes: {} }] })
+    const views: Record<string, ResolvedGrantView> = { [core.itemId]: core, [optional.itemId]: optional, [legacy.itemId]: legacy }
+    const result = await confirmGrantSurveyComponents(
+      [v3Bundle, bundle(legacy)], query as ProtectedRequester,
+      { contributor: false, includeTestData: false, validatedSurveys: new Set(['YEM:31', 'YEM:32']) },
+      async (itemId) => definition(views[itemId]),
+    )
+    const merged = mergeMicrodataSurveys(emptyMaster, result.surveys)
+    expect(merged.map((survey) => [survey.key, survey.testData])).toEqual([['v2:YEM:31', false], ['v3:YEM:32', false]])
+    expect(merged[1].components.map((part) => part.component)).toEqual(['mandatory', 'optional'])
+    expect(result.issues).toEqual([])
+  })
+
+  it('keeps a V3 grant copied from the early V3 test services as test data', async () => {
+    const core = { ...view('core', 'v3'), schemaVersion: 2, sourceItemId: 'fd3f8386f8dd40abaa6fdbc033580b65' }
+    const query = vi.fn().mockResolvedValue({ features: [{ attributes: {} }] })
+    const hidden = await confirmGrantSurveyComponents(
+      [bundle(core)], query as ProtectedRequester,
+      { contributor: false, includeTestData: false, validatedSurveys: new Set(['COD:12']) },
+      async () => definition(core),
+    )
+    expect(hidden.surveys).toEqual([])
+    expect(query).not.toHaveBeenCalled()
+  })
+
   it('prefers an export-enabled grant over an independently accessible master component', () => {
     const master: SurveyDiscoveryResult = {
       ...emptyMaster, status: 'complete', surveys: [{
