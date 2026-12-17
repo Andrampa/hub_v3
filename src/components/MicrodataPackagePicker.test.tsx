@@ -96,7 +96,7 @@ it('selects a live survey, preflights it, and offers a licensed package download
   expect(download.disabled).toBe(false)
   await act(async () => download.click())
   expect(buildMicrodataParts).toHaveBeenCalledOnce()
-  expect(host.textContent).toContain('Download part 1')
+  expect(host.textContent).toContain('Download ZIP')
   expect(HTMLAnchorElement.prototype.click).toHaveBeenCalledOnce()
   expect(host.textContent).toContain('the link below is a fallback')
 })
@@ -150,7 +150,7 @@ it('shows estimates as information and clears prepared archives on selection cha
   await act(async () => button('Prepare microdata downloads').click())
   const choice = host.querySelector('details.microdata-country input[type="checkbox"]') as HTMLInputElement
   await act(async () => choice.click())
-  expect(host.textContent).not.toContain('Download part 1')
+  expect(host.textContent).not.toContain('Download ZIP')
   expect(URL.revokeObjectURL).toHaveBeenCalled()
 })
 
@@ -513,10 +513,10 @@ it('offers the combined layout only for several surveys and sends it to the chec
   const prepare = Array.from(host.querySelectorAll('button')).find((entry) => entry.textContent === 'Prepare microdata downloads') as HTMLButtonElement
   await act(async () => prepare.click())
   expect(buildMicrodataParts).toHaveBeenCalledWith(expect.objectContaining({ layout: 'combined-by-generation' }))
-  expect(host.textContent).toContain('Download part 1')
+  expect(host.textContent).toContain('Download ZIP')
   await act(async () => layoutRadios()[0].click())
   expect(prepare.disabled).toBe(true)
-  expect(host.textContent).not.toContain('Download part 1')
+  expect(host.textContent).not.toContain('Download ZIP')
   expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test')
   await act(async () => button('Check access and count records').click())
   expect(preflightMicrodataPackage).toHaveBeenLastCalledWith(expect.objectContaining({ layout: 'per-survey' }))

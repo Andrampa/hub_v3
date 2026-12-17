@@ -680,7 +680,9 @@ export function MicrodataPackagePicker({ grantDiscovery, grantPending, grantChec
             {parts.length > 0 && <div aria-label="Prepared microdata parts">
               {parts.map((part) => <div className="package-actions" key={part.partNumber}>
                 <a className="package-part-download" href={part.url} download={part.fileName}
-                  onClick={() => setParts((existing) => existing.map((entry) => entry.partNumber === part.partNumber ? { ...entry, requested: true } : entry))}>Download part {part.partNumber}</a>
+                  onClick={() => setParts((existing) => existing.map((entry) => entry.partNumber === part.partNumber ? { ...entry, requested: true } : entry))}>
+                  {/* "Part" only means something when the selection was split. */}
+                  {parts.length === 1 && !downloadProgress && !downloadError && !downloadCancelled ? 'Download ZIP' : `Download part ${part.partNumber}`}</a>
                 {' '}{formatNumber(part.recordCount)} records in {part.fileCount} data files · {part.requested ? 'Download requested — check your browser' : 'Ready'}
               </div>)}
               <div className="package-actions"><button type="button" disabled={Boolean(downloadProgress)} onClick={clearParts}>Clear prepared parts</button></div>
