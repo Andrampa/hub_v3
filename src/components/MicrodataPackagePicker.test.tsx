@@ -201,15 +201,15 @@ it('gates labels on each selected V3 table, not the generation', async () => {
   const part = (component: 'mandatory' | 'optional') => ({ component, source: 'master', itemId: component,
     layerUrl: `https://example.test/${component}/0`, countryField: 'adm0_iso3', roundField: 'round', bulkExportEnabled: true })
   discoverMicrodataAccess.mockResolvedValue({
-    surveys: [{ key: 'v3:COD:99', generation: 'v3', adm0Iso3: 'COD', countryName: 'Congo',
-      round: 99, testData: true, components: [part('mandatory'), part('optional')] }],
+    surveys: [{ key: 'v3:YEM:32', generation: 'v3', adm0Iso3: 'YEM', countryName: 'Yemen',
+      round: 32, testData: false, components: [part('mandatory'), part('optional')] }],
     master: { status: 'complete', surveys: [], sources: [], pendingSourceCount: 0, unavailableSourceCount: 0 },
     grantCheckFailed: false, grantIssues: [],
   })
   componentHasAudit.mockImplementation((_generation: string, component: string) => component === 'mandatory')
   await act(async () => root.render(<MemoryRouter><MicrodataPackagePicker
     grantDiscovery={{ bundles: [], source: 'none' }} grantChecking={false}
-    householdData={true} contributor={true} testMode={true} licenceAccess="householdGroup"
+    householdData={true} contributor={true} testMode={false} licenceAccess="householdGroup"
   /></MemoryRouter>))
   await act(async () => (host.querySelector('details.microdata-country input[type="checkbox"]') as HTMLInputElement).click())
   expect(valueRadio('Labels').disabled).toBe(false)

@@ -258,6 +258,14 @@ The picker offers **Coded values** (default), **Labels** or **Both**.
   (`not_audited`, `domain_changed`, `view_differs`, `unsafe_label`) and refuses
   Labels/Both before any row is downloaded. Codes stay available. The picker
   disables Labels/Both outright for a generation with no audited component.
+- **V3 (from 2026-12-17).** The audit reads the final V3 core/optional
+  `_opendata` views (`6fbd7061…`, `0daf4040…`), which grant copies are made
+  from, with basis `domains_authoritative`: the V3 codebook
+  (`309293fc…`) is generated from the same metadata bundle as the domains, so it
+  is recorded, not compared. Early V3 test data (COD 12) is never audited and
+  stays coded in the picker and the bundle. ArcGIS cuts labels at 255
+  characters (one label, `disp_residencetype` code 1); released V3 packages say
+  the codebook has the full wording.
 - **Mapping file.** Every survey folder has `value_labels.csv`
   (`component,item_id,layer_id,variable,code,label`) in every mode, listing only
   verified tables. An unverified table contributes no rows, so an unaudited

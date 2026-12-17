@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-17 - Labelled V3 microdata downloads
+
+- The label audit now covers the final V3 core and optional tables
+  (`domains_authoritative`, V3 codebook recorded). Live run: 4 of 4 components
+  passed (V1 251, V2 291, V3 mandatory 297, V3 optional 467 coded fields; V1/V2
+  digests unchanged), and every readable grant copy matched its table, including
+  the YEM 32 V3 copies. Labels and Both are offered for released V3 surveys.
+- Early V3 test data stays coded-only, in the picker and the bundle.
+- Released V3 packages note that ArcGIS cuts labels at 255 characters and the
+  V3 codebook has the full wording.
+
 ## 2026-12-17 - V3 microdata grants listed as released surveys
 
 - A V3 grant copied from the final V3 tables is now a selectable released

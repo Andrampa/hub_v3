@@ -272,7 +272,8 @@ export function MicrodataPackagePicker({ grantDiscovery, grantPending, grantChec
     survey.generation === 'v3'
       ? ['mandatory' as const, ...(includeOptional ? ['optional' as const] : [])]
       : ['household' as const]
-  ).filter((component) => !componentHasAudit(survey.generation, component))
+  // Test data (early V3) is never audited: the audit covers the released tables only.
+  ).filter((component) => survey.testData || !componentHasAudit(survey.generation, component))
     .map((component) => `${GENERATIONS[survey.generation].label} ${component === 'household' ? 'household' : component} table`)))]
   const values: MicrodataValues = unauditedTables.length ? 'codes' : valuesChoice
   const selectedGenerations = [...new Set(selected.map((survey) => survey.generation))]

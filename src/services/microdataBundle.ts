@@ -229,6 +229,9 @@ function generationDocumentationText(generationId: MicrodataSurvey['generation']
     lines.push(`No field descriptions or codebook have been published for ${generation.label} yet.`,
       'Do not use an earlier generation\'s codebook in their place.')
   }
+  if (generationId === 'v3' && !testData) {
+    lines.push('', 'ArcGIS limits value labels to 255 characters. The V3 codebook contains the full wording of longer labels.')
+  }
   if (generationId === 'v3') {
     lines.push('', 'V3 mandatory and optional tables are separate. To combine them for analysis,',
       'join on adm0_iso3 + round + survey_id. Optional questions were not asked in every survey;',
@@ -296,8 +299,11 @@ export async function preflightMicrodataPackage(options: Omit<MicrodataBundleOpt
     if (options.budget && !options.splitParts && recordCount > options.budget.records) {
       throw new Error(`This package would hold ${formatNumber(recordCount)} records, above its measured ${formatNumber(options.budget.records)}-record limit.`)
     }
-    const labels = await labelStatus(survey.generation, component.component, component.source,
-      component.itemId, definition.layer.fields, options.audit)
+    // The audit covers released tables only, so test data (early V3) stays coded.
+    const labels: LabelStatus = survey.testData
+      ? { verified: false, reason: 'not_audited', fields: [] }
+      : await labelStatus(survey.generation, component.component, component.source,
+        component.itemId, definition.layer.fields, options.audit)
     resolved.push({ survey, component, definition, where, countryField, roundField, count, labels })
     onProgress?.({ stage: 'counting', completed: index + 1, total })
   }

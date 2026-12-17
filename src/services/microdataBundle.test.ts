@@ -347,7 +347,7 @@ describe('microdata bundle values', () => {
 
   it('labels each V3 table from its own domains and qualifies mapping rows by component', async () => {
     const fixture = setup(rows)
-    const selected = survey('v3', [component('mandatory'), component('optional')])
+    const selected = { ...survey('v3', [component('mandatory'), component('optional')]), testData: false }
     await buildMicrodataBundle({
       surveys: [selected], includeV3Optional: true, contributor: true, values: 'labels',
       requester: fixture.requester, budget, zip: fixture.zip,
@@ -356,12 +356,24 @@ describe('microdata bundle values', () => {
     })
     const manifest = JSON.parse(fixture.read('manifest.json'))
     expect(manifest.files.map((file: { path: string }) => file.path)).toEqual([
-      'TEST_DATA_NGA_R08_v3/data/TEST_DATA_NGA_R08_v3_household_mandatory_labelled.csv',
-      'TEST_DATA_NGA_R08_v3/data/TEST_DATA_NGA_R08_v3_household_optional_labelled.csv',
+      'NGA_R08_v3/data/NGA_R08_v3_household_mandatory_labelled.csv',
+      'NGA_R08_v3/data/NGA_R08_v3_household_optional_labelled.csv',
     ])
-    const labels = fixture.read('TEST_DATA_NGA_R08_v3/TEST_DATA_value_labels.csv')
+    const labels = fixture.read('NGA_R08_v3/value_labels.csv')
     expect(labels).toContain('mandatory,mandatory-item,0,value,4,Four')
     expect(labels).toContain('optional,optional-item,0,value,4,Four')
+    expect(fixture.read('NGA_R08_v3/documentation_and_metadata.txt')).toContain('The V3 codebook contains the full wording of longer labels.')
+  })
+
+  it('keeps V3 test data coded even when the V3 tables are audited', async () => {
+    const fixture = setup(rows)
+    const selected = survey('v3', [component('mandatory'), component('optional')])
+    await expect(buildMicrodataBundle({
+      surveys: [selected], includeV3Optional: true, contributor: true, values: 'labels',
+      requester: fixture.requester, budget, zip: fixture.zip,
+      audit: await auditFor([['v3', 'mandatory'], ['v3', 'optional']]),
+      resolve: async (part) => definition(part, selected.generation),
+    })).rejects.toThrow('Labels cannot be verified')
   })
 
   it('limits source tables separately from output files', async () => {

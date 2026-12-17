@@ -13,8 +13,9 @@ Checks, per export source:
   variable with ``code`` and ``label`` columns, plus a ``derived_fields`` sheet
   of 0=No / 1=Yes variables): a codebook variable without a domain, different
   codes, different labels, or a domain the codebook does not define.
-- V3 mandatory and optional tables, which have no published codebook: a field
-  present in both tables with different domains.
+- V3 mandatory and optional tables (the final _opendata views): a field present in
+  both tables with different domains. Their codebook is generated from the same
+  metadata bundle as the domains, so it is recorded but not compared.
 - Every source: labels a spreadsheet could evaluate as formulas (``=``, ``+``,
   ``-``, ``@`` that do not read as numbers), and codes repeated with conflicting
   labels.
@@ -51,18 +52,23 @@ from arcgis.gis import GIS
 REPO = Path(__file__).resolve().parents[1]
 AUDIT_FILE = REPO / "src" / "data" / "auditedDomains.json"
 
-# Mirrors MICRODATA_RESOURCES in src/services/protectedData.ts.
+# V1/V2 mirror MICRODATA_RESOURCES in src/services/protectedData.ts. V3 is the final
+# core/optional _opendata views (V3_RELEASED_MICRODATA_SOURCE_IDS) that grant copies are
+# made from; the early V3 test services get no labels.
 MASTERS = [
     {"generation": "v1", "component": "household", "item_id": "f1d017ac889f44ceae76d07977eb5bc1"},
     {"generation": "v2", "component": "household", "item_id": "2d15e5b7768949b4905e452fcc5e0440"},
-    {"generation": "v3", "component": "mandatory", "item_id": "fd3f8386f8dd40abaa6fdbc033580b65"},
-    {"generation": "v3", "component": "optional", "item_id": "877fb415ef4e4ef28967fa4b49670ee5"},
+    {"generation": "v3", "component": "mandatory", "item_id": "6fbd7061917a4ec68aae31fce4cd46d2"},
+    {"generation": "v3", "component": "optional", "item_id": "0daf404084054bc7894effdfcae0ce91"},
 ]
 
 # Mirrors the microdata codebooks in DOCUMENTATION_RESOURCES.
 CODEBOOKS = {
     "v1": "e59d08ded7c1440587493bf65236cf44",
     "v2": "41fa55934d2f462f86cd381ee8dc1fda",
+    # Built from the same metadata bundle as the V3 domains, in a different workbook
+    # layout: recorded, not compared (see main).
+    "v3": "309293fc579c4dc3b05493b7d2cfd9d3",
 }
 CODEBOOK_URL = "https://hqfao.maps.arcgis.com/sharing/rest/content/items/{}/data"
 DERIVED_FIELDS_SHEET = "derived_fields"
@@ -287,7 +293,11 @@ def main() -> int:
         found = domain_findings(fields)
         codebook_id = CODEBOOKS.get(master["generation"])
         basis = "consistency_only"
-        if codebook_id:
+        if master["generation"] == "v3":
+            # The V3 codebook and domains come from the same bundle, so the domains are the
+            # approved labels; the consistency checks below still apply.
+            basis = "domains_authoritative"
+        elif codebook_id:
             path = getattr(args, f"codebook_{master['generation']}")
             compared = codebook_findings(fields, load_codebook(master["generation"], path), accepted)
             if args.domains_authoritative:
